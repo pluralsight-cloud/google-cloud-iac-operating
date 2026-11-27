@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infrastructure Manager Demo</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #1a73e8, #4285f4, #7baaf7);
+            color: #333;
+        }
+
+        .card {
+            background: white;
+            max-width: 700px;
+            padding: 3rem;
+            border-radius: 18px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.18);
+            text-align: center;
+        }
+
+        h1 {
+            color: #1a73e8;
+            font-size: 2.4rem;
+            margin-bottom: 1rem;
+        }
+
+        p {
+            font-size: 1.15rem;
+            line-height: 1.6;
+            color: #555;
+            margin-bottom: 2rem;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #e8f0fe;
+            color: #1a73e8;
+            padding: 0.6rem 1.2rem;
+            border-radius: 999px;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        footer {
+            margin-top: 2rem;
+            font-size: 0.9rem;
+            color: #888;
+        }
+
+        @media (max-width: 768px) {
+            .card {
+                margin: 1rem;
+                padding: 2rem;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="card">
+    <h1>🎉 Deployment Successful!</h1>
+
+    <p>
+        Welcome to your first <strong>Infrastructure Manager</strong> deployed
+        <strong>Static Site!</strong>
+    </p>
+
+    <div class="badge">
+        Terraform + Infrastructure Manager + Cloud Storage
+    </div>
+
+    <footer>
+        Powered by Google Cloud ☁️
+    </footer>
+</div>
+
+</body>
+</html>
