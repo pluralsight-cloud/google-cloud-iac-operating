@@ -16,8 +16,7 @@ resource "google_cloudfunctions2_function" "hello" {
   location = var.region
 
   build_config {
-    runtime     = "python999"
-    # runtime     = "python312"
+    runtime     = var.runtime
     entry_point = "hello_http"
 
     source {
@@ -30,8 +29,7 @@ resource "google_cloudfunctions2_function" "hello" {
 
   service_config {
     max_instance_count = 1
-    available_memory   = "123M"
-    # available_memory   = "256M"
+    available_memory   = var.available_memory
     timeout_seconds    = 60
     ingress_settings   = "ALLOW_ALL"
   }

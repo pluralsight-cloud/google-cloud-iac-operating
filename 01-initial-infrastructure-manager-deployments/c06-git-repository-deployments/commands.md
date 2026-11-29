@@ -43,14 +43,21 @@ projects/$PROJECT_ID/locations/$REGION/previews/pubsub-preview
 Then export the terraform plan:
 
 ```bash
-gcloud infra-manager previews export \
-projects/$PROJECT_ID/locations/$REGION/previews/pubsub-preview
+EXPORT_JSON=$(gcloud infra-manager previews export \
+  projects/$PROJECT_ID/locations/$REGION/previews/cloudrun-preview \
+  --format=json)
 ```
 
-And then view the plan itself:
+You have to also get the file itself with a presigned URL:
+```bash
+JSON_URL=$(echo "$EXPORT_JSON" | jq -r '.result.jsonSignedUri')
+curl -sS "$JSON_URL" -o tfplan.json
+```
+
+Then list every resource the plan will change, and how:
 
 ```bash
-jq '.' tfplan.json
+jq -r '.resource_changes[] | select(.change.actions != ["no-op"]) | "\(.change.actions | join(" then ")): \(.address)"' tfplan.json
 ```
 
 ## Run the deployment

@@ -19,6 +19,12 @@ export TEST_BUCKET=${PROJECT_ID}-test-bucket
 export IM_SERVICE_ACCOUNT=im-deployer@${PROJECT_ID}.iam.gserviceaccount.com
 ```
 
+## Start by enabling the Google Cloud Functions API:
+
+```bash
+gcloud services enable cloudfunctions.googleapis.com
+```
+
 ## Creating and upload the source code archive
 
 Create the source code archive by zipping it up from within the `function-source` folder:
@@ -29,11 +35,9 @@ zip -r ../function-source.zip .
 cd ..
 ```
 
-Then upload the archive to the storage bucket. If you already created `$TF_BUCKET` in an earlier demo, skip the `gsutil mb` command:
+Then upload the archive to the storage bucket:
 
 ```bash
-gsutil mb -p $PROJECT_ID -l $REGION gs://$TF_BUCKET
-
 gsutil -m cp -r . gs://$TF_BUCKET/cloudrun-function/
 ```
 
@@ -54,13 +58,35 @@ gcloud infra-manager previews describe \
   projects/$PROJECT_ID/locations/$REGION/previews/cloudrun-preview
 ```
 
-Then export the preview so we can review it in more detail:
+If the preview `state` is `FAILED`, pull out just the error details:
 
 ```bash
-gcloud infra-manager previews export \
-  projects/$PROJECT_ID/locations/$REGION/previews/cloudrun-preview
+gcloud infra-manager previews describe \
+  projects/$PROJECT_ID/locations/$REGION/previews/cloudrun-preview \
+  --format="yaml(state,errorCode,tfErrors,errorLogs,logs)"
 ```
 
+The `tfErrors` field shows the variable validation message (for example, the unsupported runtime), and `logs` links to the full Cloud Build output.
+
+Once the preview succeeds, export it so we can review it in more detail:
+
+```bash
+EXPORT_JSON=$(gcloud infra-manager previews export \
+  projects/$PROJECT_ID/locations/$REGION/previews/cloudrun-preview \
+  --format=json)
+```
+
+You have to also get the file itself with a presigned URL:
+```bash
+JSON_URL=$(echo "$EXPORT_JSON" | jq -r '.result.jsonSignedUri')
+curl -sS "$JSON_URL" -o tfplan.json
+```
+
+Then list every resource the plan will change, and how:
+
+```bash
+jq -r '.resource_changes[] | select(.change.actions != ["no-op"]) | "\(.change.actions | join(" then ")): \(.address)"' tfplan.json
+```
 
 ## Run the actual deployment
 
@@ -86,4 +112,11 @@ Then save the `function_url` output as an env var and test the endpoint with cur
 ```bash
 export FUNCTION_URL=<your-function-url>
 curl $FUNCTION_URL
+```
+
+## Delete the deployment
+
+```bash
+gcloud infra-manager deployments delete \
+  projects/$PROJECT_ID/locations/$REGION/deployments/cloudrun-demo
 ```
