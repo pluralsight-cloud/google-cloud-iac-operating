@@ -44,7 +44,7 @@ Then export the terraform plan:
 
 ```bash
 EXPORT_JSON=$(gcloud infra-manager previews export \
-  projects/$PROJECT_ID/locations/$REGION/previews/cloudrun-preview \
+  projects/$PROJECT_ID/locations/$REGION/previews/pubsub-preview \
   --format=json)
 ```
 

@@ -25,6 +25,18 @@ export IM_SERVICE_ACCOUNT=im-deployer@${PROJECT_ID}.iam.gserviceaccount.com
 gcloud services enable cloudfunctions.googleapis.com
 ```
 
+## Grant the build service account permission to build functions
+
+Cloud Functions (2nd gen) builds your code with Cloud Build, running as the Compute Engine default service account. On newer projects, that account no longer gets the Editor role automatically, so the build fails with a "missing permission on the build service account" error. Grant it the Cloud Build builder role:
+
+```bash
+export PROJECT_NUMBER=$(gcloud projects describe $PROJECT_ID --format="value(projectNumber)")
+
+gcloud projects add-iam-policy-binding $PROJECT_ID \
+  --member="serviceAccount:${PROJECT_NUMBER}-compute@developer.gserviceaccount.com" \
+  --role="roles/cloudbuild.builds.builder"
+```
+
 ## Creating and upload the source code archive
 
 Create the source code archive by zipping it up from within the `function-source` folder:
