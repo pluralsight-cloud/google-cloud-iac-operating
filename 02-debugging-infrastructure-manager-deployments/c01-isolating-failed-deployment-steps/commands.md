@@ -19,6 +19,20 @@ export TEST_BUCKET=${PROJECT_ID}-test-bucket
 export IM_SERVICE_ACCOUNT=im-deployer@${PROJECT_ID}.iam.gserviceaccount.com
 ```
 
+Make sure the Firestore APIs are enabled:
+
+```bash
+gcloud services enable firestore.googleapis.com
+```
+
+Also make sure your service role has permissions to deploy a FireStore resource:
+
+```bash
+gcloud projects add-iam-policy-binding $PROJECT_ID \
+--member="serviceAccount:$IM_SERVICE_ACCOUNT" \
+--role="roles/datastore.owner" --condition=None
+```
+
 ## Running the deployment
 
 Start with a preview deployment:
@@ -64,3 +78,25 @@ gcloud firestore databases list
 ```
 
 Also confirm it was created in the GCP Console.
+
+Then delete the deployment and the preview:
+
+```bash
+gcloud infra-manager deployments delete \
+projects/$PROJECT_ID/locations/$REGION/deployments/firestore-demo --quiet
+
+gcloud infra-manager previews delete \
+projects/$PROJECT_ID/locations/$REGION/previews/firestore-preview --quiet
+```
+
+By default, Terraform does not delete a Firestore database when it is destroyed. It only stops tracking it. So delete the database directly:
+
+```bash
+gcloud firestore databases delete --database=demo-firestore --quiet
+```
+
+Confirm it is gone:
+
+```bash
+gcloud firestore databases list
+```

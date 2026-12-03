@@ -36,10 +36,10 @@ gcloud iam service-accounts create im-deployer \
     --display-name="Infrastructure Manager deployer"
 ```
 
-Grant it the roles it needs. `roles/config.agent` lets Infrastructure Manager run Terraform with this service account. The other roles let Terraform create the resources used across the course (Cloud Storage, Pub/Sub, Firestore, networks, Cloud Run functions and their IAM settings):
+Grant it the roles it needs. `roles/config.agent` lets Infrastructure Manager run Terraform with this service account. The other roles let Terraform create the resources used across the course (Cloud Storage, Pub/Sub, Firestore, networks, Cloud Run functions and their IAM settings). `roles/datastore.owner` is needed because `roles/editor` cannot create Firestore databases:
 
 ```bash
-for ROLE in roles/config.agent roles/editor roles/storage.admin roles/run.admin roles/iam.serviceAccountUser; do
+for ROLE in roles/config.agent roles/editor roles/storage.admin roles/datastore.owner roles/run.admin roles/iam.serviceAccountUser; do
   gcloud projects add-iam-policy-binding $PROJECT_ID \
       --member="serviceAccount:$IM_SERVICE_ACCOUNT" \
       --role="$ROLE" \
