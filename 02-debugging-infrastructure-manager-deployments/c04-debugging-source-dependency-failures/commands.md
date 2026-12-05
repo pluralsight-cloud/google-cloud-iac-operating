@@ -74,74 +74,15 @@ projects/$PROJECT_ID/locations/$REGION/deployments/pubsub-module-demo \
 --format="yaml(state,stateDetail,errorCode,tfErrors,errorLogs,latestRevision)"
 ```
 
-Look for `state: FAILED` and an `errorCode` such as `APPLY_BUILD_RUN_FAILED`. Notice that `tfErrors` is likely empty. That is a clue: `tfErrors` lists errors for specific resources during apply, and we never got that far. Terraform failed while downloading the module, before it knew about any resources.
-
-To see the real error, we need the Terraform logs. List the revisions of the deployment:
-
-```bash
-gcloud infra-manager revisions list \
---deployment=projects/$PROJECT_ID/locations/$REGION/deployments/pubsub-module-demo
-```
-
-Then describe the latest revision. Replace `r-0` with the revision ID from the list if yours is different:
-
-```bash
-gcloud infra-manager revisions describe \
-projects/$PROJECT_ID/locations/$REGION/deployments/pubsub-module-demo/revisions/r-0 \
---format="yaml(state,errorCode,errorLogs,logs,build)"
-```
-
-The `logs` field points to the Cloud Build logs for this revision. Open that link (or look up the `build` ID in **Cloud Build > History**) and find the `terraform init` step. You should see an error similar to:
-
-```
-Error: Failed to download module
-...
-subdir "modules/pubsub-topic" not found
-```
+Look for `state: FAILED` and an `errorCode` such as `REVISION_FAILED`. Notice that `tfErrors` is likely empty. That is a clue: `tfErrors` lists errors for specific resources during apply, and we never got that far. Terraform failed while downloading the module, before it knew about any resources.
 
 This tells us Terraform reached GitHub and found the repo, but the folder we asked for does not exist in it.
 
 You can also review the same error in the GCP Console: go to **Infrastructure Manager**, select the `pubsub-module-demo` deployment, and open the latest revision to see the error and the link to the build logs.
 
-## Verify the module location
-
-Before changing any code, confirm where the module actually lives. List the top-level folders of the repo with the GitHub API:
-
-```bash
-curl -s https://api.github.com/repos/pluralsight-cloud/google-cloud-iac-operating/contents/?ref=main | jq -r '.[] | select(.type=="dir") | .name'
-```
-
-There is no `modules` folder, but there is a `reference-modules` folder. Look inside it:
-
-```bash
-curl -s https://api.github.com/repos/pluralsight-cloud/google-cloud-iac-operating/contents/reference-modules?ref=main | jq -r '.[].name'
-```
-
-We can see `pubsub-topic`. Confirm it contains Terraform files:
-
-```bash
-curl -s https://api.github.com/repos/pluralsight-cloud/google-cloud-iac-operating/contents/reference-modules/pubsub-topic?ref=main | jq -r '.[].name'
-```
-
-You can also browse to https://github.com/pluralsight-cloud/google-cloud-iac-operating in your browser and confirm the same path. Either way, the correct path is `reference-modules/pubsub-topic`, not `modules/pubsub-topic`.
-
-While you are there, check the module's `variables.tf` to confirm its inputs (`project_id` and `topic_name`) match what our `main.tf` passes in.
-
 ## Fix the module source and redeploy
 
-Update the `source` in `main.tf` to use the correct path. You can edit the file in the Cloud Shell editor, or run:
-
-```bash
-sed -i 's|//modules/pubsub-topic|//reference-modules/pubsub-topic|' main.tf
-```
-
-Confirm the change:
-
-```bash
-grep source main.tf
-```
-
-You should see:
+Update the main.tf file with nano so that the correct URL is present for the source. You should see:
 
 ```
 source = "git::https://github.com/pluralsight-cloud/google-cloud-iac-operating.git//reference-modules/pubsub-topic?ref=main"
@@ -157,20 +98,7 @@ projects/$PROJECT_ID/locations/$REGION/deployments/pubsub-module-demo \
 --input-values=project_id=$PROJECT_ID
 ```
 
-Check that the deployment is now active:
-
-```bash
-gcloud infra-manager deployments describe \
-projects/$PROJECT_ID/locations/$REGION/deployments/pubsub-module-demo \
---format="yaml(state,stateDetail,latestRevision)"
-```
-
-You should see `state: ACTIVE`. List the revisions again to see both the failed and the successful attempt:
-
-```bash
-gcloud infra-manager revisions list \
---deployment=projects/$PROJECT_ID/locations/$REGION/deployments/pubsub-module-demo
-```
+It should be successful.
 
 Confirm the topic created by the module exists:
 
@@ -185,10 +113,4 @@ Delete the deployment (this also deletes the topic):
 ```bash
 gcloud infra-manager deployments delete \
 projects/$PROJECT_ID/locations/$REGION/deployments/pubsub-module-demo
-```
-
-If you want to run the demo again, put the broken path back in `main.tf`:
-
-```bash
-sed -i 's|//reference-modules/pubsub-topic|//modules/pubsub-topic|' main.tf
 ```
