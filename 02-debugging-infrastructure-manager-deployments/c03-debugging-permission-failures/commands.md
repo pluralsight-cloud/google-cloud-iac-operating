@@ -102,27 +102,10 @@ projects/$PROJECT_ID/locations/$REGION/deployments/pubsub-permissions-demo \
 Look for:
 
 - `state: FAILED`
-- `errorCode: APPLY_BUILD_RUN_FAILED`
+- `errorCode: REVISION_FAILED`
 - A `tfErrors` entry for `google_pubsub_topic.orders` with `httpResponseCode: 403` and an error saying `pubsub.topics.create` was denied.
 
 The 403 and the missing permission name tell us this is a permission problem, and they tell us which permission is missing.
-
-List the revisions of the deployment to see each attempt:
-
-```bash
-gcloud infra-manager revisions list \
---deployment=projects/$PROJECT_ID/locations/$REGION/deployments/pubsub-permissions-demo
-```
-
-Then describe the latest revision. Replace `r-0` with the revision ID from the list if yours is different. The `logs` field shows where the full Terraform logs are stored:
-
-```bash
-gcloud infra-manager revisions describe \
-projects/$PROJECT_ID/locations/$REGION/deployments/pubsub-permissions-demo/revisions/r-0 \
---format="yaml(state,errorCode,tfErrors,logs)"
-```
-
-You can also review the same error in the GCP Console: go to **Infrastructure Manager**, select the `pubsub-permissions-demo` deployment, and open the latest revision to see the Terraform error and logs.
 
 ## Fix the permissions and redeploy
 
