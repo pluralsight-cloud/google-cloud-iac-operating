@@ -109,25 +109,10 @@ projects/$PROJECT_ID/locations/$REGION/deployments/secret-service-demo \
 Look for:
 
 - `state: FAILED`
-- `errorCode: APPLY_BUILD_RUN_FAILED`
+- `errorCode: REVISION_FAILED`
 - A `tfErrors` entry for `google_secret_manager_secret.demo` with `httpResponseCode: 403` and an error similar to `Secret Manager API has not been used in project ... before or it is disabled`.
 
 Notice this is also a 403, just like the permission failure in the previous demo. The difference is in the message: it names an API that is disabled, and the details include the reason `SERVICE_DISABLED` and the service name `secretmanager.googleapis.com`. No IAM role change would fix this. The API itself has to be enabled.
-
-List the revisions of the deployment to see each attempt:
-
-```bash
-gcloud infra-manager revisions list \
---deployment=projects/$PROJECT_ID/locations/$REGION/deployments/secret-service-demo
-```
-
-Then describe the latest revision. Replace `r-0` with the revision ID from the list if yours is different. The `logs` field shows where the full Terraform logs are stored:
-
-```bash
-gcloud infra-manager revisions describe \
-projects/$PROJECT_ID/locations/$REGION/deployments/secret-service-demo/revisions/r-0 \
---format="yaml(state,errorCode,tfErrors,logs)"
-```
 
 You can also review the same error in the GCP Console: go to **Infrastructure Manager**, select the `secret-service-demo` deployment, and open the latest revision to see the Terraform error and logs. The error message also includes a link that opens the API's page in the console, where you could enable it.
 
@@ -178,10 +163,4 @@ Delete the deployment (this also deletes the secret):
 ```bash
 gcloud infra-manager deployments delete \
 projects/$PROJECT_ID/locations/$REGION/deployments/secret-service-demo
-```
-
-If you want to run the demo again, or you want to leave the project the way you found it, disable the API again:
-
-```bash
-gcloud services disable secretmanager.googleapis.com --force
 ```
